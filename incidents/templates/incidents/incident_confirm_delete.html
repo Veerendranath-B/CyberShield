@@ -1,0 +1,30 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card">
+    <h1>Delete Security Incident</h1>
+
+    <p>
+        Are you sure you want to delete
+        <strong>{{ incident.title }}</strong>?
+    </p>
+
+    <p style="color: darkred;">
+        This action cannot be undone.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">
+            Confirm Delete
+        </button>
+    </form>
+
+    <p>
+        <a href="{% url 'dashboard' %}">
+            Cancel and Return to Dashboard
+        </a>
+    </p>
+</div>
+{% endblock %}
