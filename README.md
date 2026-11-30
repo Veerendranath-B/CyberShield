@@ -103,10 +103,107 @@ Test results, screenshots, identified issues and security improvements will be d
 
 ## Development Log
 
+
 ### 23-11-2026 — Initial Project Planning
 
 - Defined the CyberShield application scope and planned functionality.
 - Selected the proposed technology stack.
 - Identified the main security controls to be implemented.
 - Established the project repository and initial README documentation.
-- Next development task: initialise the Django project structure.
+
+
+## Implemented Functionality
+
+CyberShield is a Django-based security incident management
+application developed for the Secure Web Development module.
+
+### Completed Features
+- User authentication with secure login and logout
+- Two user roles: Administrator and Analyst
+- Incident creation, viewing, updating and deletion
+- Incident severity and status tracking
+- Role-based incident dashboard
+- Ownership-based access restrictions
+
+### Role-Based Access Control
+
+| Function | Administrator | Analyst |
+|---|---|---|
+| Create incidents | Yes | Yes |
+| View incidents | All | Own only |
+| Update incidents | All | Own only |
+| Delete incidents | Yes | No |
+| Access Django Admin | Yes | No |
+
+## Security Controls
+
+- Django authentication and session management
+- Server-side role and ownership verification
+- CSRF protection for form submissions
+- Django ModelForm input validation
+- Restricted deletion using POST requests
+- Django ORM for database operations
+- Environment-based Django secret key configuration
+- Protected local environment files using .gitignore
+
+## Security Testing
+
+Automated security tests were implemented using Django's
+built-in TestCase framework.
+
+The test suite covers:
+- Authentication and unauthenticated access
+- Administrator and Analyst permissions
+- Incident creation and ownership
+- Authorised and unauthorised incident updates
+- Administrator-only deletion
+- Form validation
+- CSRF protection
+- Django Admin access restrictions
+
+### Test Results
+
+Tests executed: 12
+Tests passed: 12
+Tests failed: 0
+
+Result: OK
+
+Command:
+python manage.py test incidents -v 2
+
+Manual verification also confirmed that an Analyst receives 404 Not Found when attempting to edit another user's incident and 403 Forbidden when attempting to delete an incident.
+
+## Development Status
+
+The core incident management functionality and initial security testing are complete.
+
+Further work includes deployment security checks, dependency reviews, usability improvements and final documentation.
+
+
+### 28-11-2026 — Django and GitHub Setup
+
+- Configured Git and connected the local project to GitHub.
+- Initialised the Django project.
+- Created the project configuration and requirements files.
+- Committed and pushed the initial project structure.
+
+### 29-11-2026 — Incident Management Development
+
+- Created the incidents Django application.
+- Implemented the incident database model.
+- Configured Django Admin and user authentication.
+- Developed the custom login page and incident dashboard.
+- Implemented Create, Read, Update and Delete (CRUD) operations.
+- Added Administrator and Analyst roles.
+
+### 30-11-2026 — Security Testing
+
+- Verified role-based access restrictions.
+- Tested incident ownership and unauthorised access.
+- Confirmed that Analysts cannot delete incidents.
+- Verified that Analysts cannot access Django Admin.
+- Implemented 12 automated Django security tests.
+- All 12 tests passed successfully.
+
+
