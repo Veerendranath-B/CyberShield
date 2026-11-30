@@ -238,5 +238,27 @@ A separate production settings file was prepared to address these requirements w
 
 The application currently runs locally for development and assessment purposes. Production deployment checks have not yet been confirmed as passing.
 
+### Production Configuration Verification
+
+Date: 30 November 2026
+
+Command:
+python manage.py check --deploy --settings=config.settings_production
+
+Results:
+- Errors: 0
+- Warnings: 2
+
+Remaining warnings:
+- security.W005: HSTS subdomain coverage not enabled.
+- security.W021: HSTS preloading not enabled.
+
+These settings were intentionally left disabled because no production HTTPS domain or subdomain infrastructure
+has been configured.
+
+The production configuration was checked using temporary placeholder values for the allowed host and SMTP server.
+
+A live production deployment and email delivery have not yet been tested.
+
 
 
