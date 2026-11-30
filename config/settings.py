@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'incidents',
+    'axes',
 ]
 
 MIDDLEWARE = [
@@ -52,6 +53,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'axes.middleware.AxesMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -135,3 +137,32 @@ MAILERS = {
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
+
+
+
+# CyberShield - Brute-force login protection
+
+from datetime import timedelta
+
+AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+# Block repeated failures for the same
+# username and IP address combination.
+AXES_LOCKOUT_PARAMETERS = [
+    ["username", "ip_address"]
+]
+
+# Five failed attempts within 15 minutes.
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(minutes=15)
+AXES_USE_ATTEMPT_EXPIRATION = True
+
+# Record failed login events for auditing.
+AXES_ENABLE_ACCESS_FAILURE_LOG = True
+
+# Return HTTP 429 when blocked.
+AXES_HTTP_RESPONSE_CODE = 429
+
