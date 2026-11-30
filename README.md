@@ -77,7 +77,11 @@ Security will be considered throughout development, rather than being introduced
 
 ## Current Status
 
-The project is in the initial planning and repository setup stage. Application development and testing are pending.
+CyberShield is now a working local Django application with incident CRUD functionality, Administrator and Analyst roles, role-based access controls and initial security testing.
+
+Twelve automated Django tests have passed. Django-Axes brute-force login protection has also been implemented and manually tested.
+
+Final security assessments, documentation, and the video demonstration are being prepared for submission.
 
 ## Installation and Running Instructions
 
@@ -145,6 +149,8 @@ application developed for the Secure Web Development module.
 - Django ORM for database operations
 - Environment-based Django secret key configuration
 - Protected local environment files using .gitignore
+- Brute-force login protection using Django-Axes.
+- Login lockout after five failed attempts with a configured 15-minute cool-off period.
 
 ## Security Testing
 
@@ -259,6 +265,21 @@ has been configured.
 The production configuration was checked using temporary placeholder values for the allowed host and SMTP server.
 
 A live production deployment and email delivery have not yet been tested.
+
+
+### 30-11-2026 — Django-Axes Brute-Force Login Protection
+
+- Implemented Django-Axes to mitigate password-guessing and brute-force login attempts.
+- Configured login failure tracking using the combination of username and IP address.
+- Set the maximum failed login attempts to five, followed by a configured 15-minute lockout period.
+- Enabled tracking and logging of unsuccessful authentication attempts.
+- Conducted manual browser testing using repeated incorrect login credentials.
+- Confirmed that the login lockout mechanism was triggered and further login attempts were blocked.
+- Reset the recorded failed login attempts after testing.
+- Committed and pushed the Django-Axes implementation to GitHub (commit `36e0b91`).
+
+**Security outcome:** CyberShield now includes a login rate-limiting and lockout mechanism to reduce the risk of automated password-guessing attacks and further security testing and production configuration review will be documented before submission.
+  
 
 
 
