@@ -207,3 +207,36 @@ Further work includes deployment security checks, dependency reviews, usability 
 - All 12 tests passed successfully.
 
 
+### Dependency Vulnerability Assessment
+
+Date: 30 November 2026
+
+Tool: pip-audit
+
+Command:
+python -m pip_audit -r requirements.txt
+
+Result:
+No known vulnerabilities found.
+
+This confirms that no known dependency vulnerabilities
+were reported for the audited requirements at the time
+of testing.
+
+### Django Deployment Security Assessment
+
+Command:
+python manage.py check --deploy
+
+Initial results:
+- 1 deployment configuration error
+- 6 security warnings
+
+The issues involved development-only email configuration, HTTPS enforcement, secure session and CSRF cookies, HSTS, DEBUG mode and allowed hosts.
+
+A separate production settings file was prepared to address these requirements when a production environment and email provider are configured.
+
+The application currently runs locally for development and assessment purposes. Production deployment checks have not yet been confirmed as passing.
+
+
+
