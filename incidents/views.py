@@ -5,8 +5,11 @@ from django.contrib import messages
 from django.shortcuts import redirect
 from .forms import IncidentForm
 from django.shortcuts import get_object_or_404
+from django.db import transaction
+from django.http import Http404
+from .audit import record_event
 
-from .models import Incident
+from .models import Incident, AuditLog
 
 
 @login_required
@@ -33,6 +36,12 @@ def dashboard(request):
         role = "Analyst"
 
     else:
+        record_event(
+            request,
+            AuditLog.Event.ACCESS_DENIED,
+            details="Unauthorised dashboard access",
+        )
+
         raise PermissionDenied(
             "You do not have access to this dashboard."
         )
@@ -63,22 +72,34 @@ def incident_create(request):
     )
 
     if not allowed:
+        record_event(
+            request,
+            AuditLog.Event.ACCESS_DENIED,
+            details="Unauthorised incident creation attempt",
+        )
         raise PermissionDenied
 
     if request.method == "POST":
         form = IncidentForm(request.POST)
 
         if form.is_valid():
-            incident = form.save(commit=False)
-            incident.reported_by = user
-            incident.save()
+            with transaction.atomic():
+                incident = form.save(commit=False)
+                incident.reported_by = user
+                incident.save()
+
+                record_event(
+                    request,
+                    AuditLog.Event.INCIDENT_CREATED,
+                    incident_id=incident.pk,
+                )
 
             messages.success(
                 request,
                 "Incident created successfully."
             )
-
             return redirect("dashboard")
+
     else:
         form = IncidentForm()
 
@@ -105,14 +126,29 @@ def incident_update(request, pk):
     if is_admin:
         incident = get_object_or_404(Incident, pk=pk)
 
+    
     elif is_analyst:
-        incident = get_object_or_404(
-            Incident,
+        incident = Incident.objects.filter(
             pk=pk,
-            reported_by=user
-        )
+            reported_by=user,
+        ).first()
+
+        if incident is None:
+            record_event(
+                request,
+                AuditLog.Event.ACCESS_DENIED,
+                incident_id=pk,
+                details="Unavailable incident edit requested",
+            )
+            raise Http404
+
 
     else:
+        record_event(
+            request,
+            AuditLog.Event.ACCESS_DENIED,
+            details="Unauthorised incident update attempt",
+        )
         raise PermissionDenied
 
     if request.method == "POST":
@@ -121,15 +157,27 @@ def incident_update(request, pk):
             instance=incident
         )
 
+        
         if form.is_valid():
-            form.save()
+            changed_fields = list(form.changed_data)
+
+            with transaction.atomic():
+                form.save()
+
+                if changed_fields:
+                    record_event(
+                        request,
+                        AuditLog.Event.INCIDENT_UPDATED,
+                        incident_id=incident.pk,
+                        details="Changed fields: " + ", ".join(changed_fields),
+                    )
 
             messages.success(
                 request,
                 "Incident updated successfully."
             )
-
             return redirect("dashboard")
+
     else:
         form = IncidentForm(instance=incident)
 
@@ -153,13 +201,29 @@ def incident_delete(request, pk):
         or user.groups.filter(name="Admin").exists()
     )
 
+    
     if not is_admin:
+        record_event(
+            request,
+            AuditLog.Event.ACCESS_DENIED,
+            incident_id=pk,
+            details="Unauthorised incident deletion attempt",
+        )
         raise PermissionDenied
+
 
     incident = get_object_or_404(Incident, pk=pk)
 
+    
     if request.method == "POST":
-        incident.delete()
+        with transaction.atomic():
+            record_event(
+                request,
+                AuditLog.Event.INCIDENT_DELETED,
+                incident_id=incident.pk,
+            )
+            incident.delete()
+
 
         messages.success(
             request,

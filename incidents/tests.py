@@ -4,7 +4,7 @@ from django.contrib.auth.models import Group
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from .models import Incident
+from .models import Incident, AuditLog
 
 
 class IncidentSecurityTests(TestCase):
@@ -254,3 +254,175 @@ class IncidentSecurityTests(TestCase):
         self.assertTrue(
             response["Location"].startswith("/admin/login/")
         )
+
+
+class AuditLoggingTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        User = get_user_model()
+
+        cls.audit_admin = User.objects.create_superuser(
+            username="audit_admin",
+            email="audit_admin@example.test",
+            password="AuditTest123!",
+        )
+
+        cls.audit_analyst = User.objects.create_user(
+            username="audit_analyst",
+            password="AuditTest123!",
+        )
+
+        group, _ = Group.objects.get_or_create(name="Analyst")
+        cls.audit_analyst.groups.add(group)
+
+        cls.sample_incident = Incident.objects.create(
+            title="Audit sample incident",
+            description="Fictional test incident",
+            severity="Low",
+            status="Open",
+            reported_by=cls.audit_admin,
+        )
+
+    
+    def test_01_successful_login_is_logged(self):
+        response = self.client.post(
+            "/accounts/login/",
+            {
+                "username": "audit_analyst",
+                "password": "AuditTest123!",
+            },
+            REMOTE_ADDR="127.0.0.1",
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        self.assertEqual(
+            self.client.session.get("_auth_user_id"),
+            str(self.audit_analyst.pk),
+        )
+
+        self.assertTrue(
+            AuditLog.objects.filter(
+                event=AuditLog.Event.LOGIN_SUCCESS,
+                actor=self.audit_analyst,
+                ip_address="127.0.0.1",
+            ).exists()
+        )
+
+    
+    def test_02_failed_login_does_not_log_password(self):
+        bad_password = "IncorrectPasswordForAuditTest"
+
+        response = self.client.post(
+            "/accounts/login/",
+            {
+                "username": "audit_analyst",
+                "password": bad_password,
+            },
+            REMOTE_ADDR="127.0.0.1",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(
+            "_auth_user_id",
+            self.client.session,
+        )
+
+        event = AuditLog.objects.filter(
+            event=AuditLog.Event.LOGIN_FAILED,
+            username="audit_analyst",
+        ).latest("id")
+
+        self.assertEqual(
+            event.ip_address,
+            "127.0.0.1",
+        )
+
+        self.assertNotIn(
+            bad_password,
+            event.username + event.details,
+        )
+
+
+    def test_03_incident_crud_is_logged(self):
+        self.client.force_login(self.audit_analyst)
+
+        data = {
+            "title": "Audit CRUD test",
+            "description": "Fictional report",
+            "severity": "High",
+            "status": "Open",
+        }
+
+        response = self.client.post(
+            reverse("incident_create"), data
+        )
+        self.assertEqual(response.status_code, 302)
+
+        incident = Incident.objects.get(title="Audit CRUD test")
+
+        self.assertTrue(AuditLog.objects.filter(
+            event=AuditLog.Event.INCIDENT_CREATED,
+            incident_id=incident.pk,
+        ).exists())
+
+        data["status"] = "In Progress"
+
+        response = self.client.post(
+            reverse("incident_update", args=[incident.pk]),
+            data,
+        )
+        self.assertEqual(response.status_code, 302)
+
+        self.assertTrue(AuditLog.objects.filter(
+            event=AuditLog.Event.INCIDENT_UPDATED,
+            incident_id=incident.pk,
+        ).exists())
+
+        self.client.force_login(self.audit_admin)
+
+        response = self.client.post(
+            reverse("incident_delete", args=[incident.pk])
+        )
+        self.assertEqual(response.status_code, 302)
+
+        self.assertTrue(AuditLog.objects.filter(
+            event=AuditLog.Event.INCIDENT_DELETED,
+            incident_id=incident.pk,
+        ).exists())
+
+    def test_04_denied_deletion_is_logged(self):
+        self.client.force_login(self.audit_analyst)
+
+        response = self.client.post(
+            reverse(
+                "incident_delete",
+                args=[self.sample_incident.pk],
+            )
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+        self.assertTrue(AuditLog.objects.filter(
+            event=AuditLog.Event.ACCESS_DENIED,
+            actor=self.audit_analyst,
+            incident_id=self.sample_incident.pk,
+        ).exists())
+
+    def test_05_cross_owner_access_is_logged(self):
+        self.client.force_login(self.audit_analyst)
+
+        response = self.client.get(
+            reverse(
+                "incident_update",
+                args=[self.sample_incident.pk],
+            )
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+        self.assertTrue(AuditLog.objects.filter(
+            event=AuditLog.Event.ACCESS_DENIED,
+            actor=self.audit_analyst,
+            incident_id=self.sample_incident.pk,
+        ).exists())

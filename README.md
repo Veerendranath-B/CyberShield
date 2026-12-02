@@ -281,5 +281,35 @@ A live production deployment and email delivery have not yet been tested.
 **Security outcome:** CyberShield now includes a login rate-limiting and lockout mechanism to reduce the risk of automated password-guessing attacks and further security testing and production configuration review will be documented before submission.
   
 
+### 02-12-2026 — Security Audit Logging and Authentication Verification
+
+**Implementation**
+
+- Implemented a dedicated security audit trail for authentication events and incident management activities.
+- Integrated Django authentication signals and Django-Axes with the audit-logging mechanism.
+- Added logging for successful and failed logins, account lockouts, logout events, incident creation, modification, deletion and unauthorised access attempts.
+- Restricted audit-log access to authorised Django superusers through a read-only administration interface.
+- Recorded event timestamps, usernames, source IP addresses and relevant incident identifiers without storing passwords or session tokens in the custom audit records.
+
+**Security Testing and Verification**
+
+- Successfully executed all 17 automated security tests with zero failures and zero errors.
+- Verified that repeated failed authentication attempts trigger an account lockout and return HTTP 429 (Too Many Requests).
+- Confirmed that failed login attempts and account lockout events are captured in the audit database.
+- Verified successful authentication following an administrative lockout reset.
+- Confirmed that audit records are displayed through a read-only administration interface.
+- Validated incident activity logging through automated and manual testing.
+
+**OWASP Top 10:2025 Alignment**
+
+- A01 – Broken Access Control
+- A07 – Authentication Failures
+- A09 – Security Logging and Alerting Failures
+
+**Test Result:** 17/17 automated tests passed (100% pass rate).
+
+**Current Limitations:** External tamper-resistant log storage, automated security alerting and comprehensive production security testing remain potential future enhancements.
+
+
 
 
