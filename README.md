@@ -311,5 +311,35 @@ A live production deployment and email delivery have not yet been tested.
 **Current Limitations:** External tamper-resistant log storage, automated security alerting and comprehensive production security testing remain potential future enhancements.
 
 
+### 03-12-2026 – OWASP Functional Security Testing
 
+Completed ten functional security verification scenarios covering authentication, authorisation, input handling, session management, HTTP security headers and audit logging.
+
+| Test ID | Security Control | Result |
+|---|---|---|
+| SEC-01 | SQL Injection Resistance | Passed for the tested input |
+| SEC-02 | XSS Output Escaping | Passed |
+| SEC-03 | CSRF Protection | Passed |
+| SEC-04 | IDOR Protection | Passed |
+| SEC-05 | Privilege Escalation Protection | Passed |
+| SEC-06 | Brute-Force Login Protection | Passed |
+| SEC-07 | Session Security and Logout | Passed |
+| SEC-08 | Clickjacking Protection | Passed |
+| SEC-09 | HTTP Method Enforcement | Passed |
+| SEC-10 | Audit-Log Protection | Passed |
+
+**Automated Testing Results**
+
+- Total automated tests: 17
+- Tests passed: 17
+- Failures: 0
+- Errors: 0
+- Test pass rate: 100%
+- Execution time: 1.214 seconds
+
+Security controls were evaluated through manual browser verification, source-code inspection, HTTP response-header analysis, audit-log inspection and automated Django tests.
+
+The results demonstrate successful implementation of the tested security controls in alignment with relevant OWASP Top 10:2025 risk categories.
+
+**Next Phase:** Static code analysis, dependency vulnerability assessment, passive web application security assessment and production deployment hardening.
 
