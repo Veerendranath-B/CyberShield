@@ -343,3 +343,81 @@ The results demonstrate successful implementation of the tested security control
 
 **Next Phase:** Static code analysis, dependency vulnerability assessment, passive web application security assessment and production deployment hardening.
 
+
+### 03-12-2026 – Static Application Security Testing (SAST)
+
+Static application security testing was conducted using Bandit 1.9.4 to identify potentially insecure Python coding practices within the CyberShield application.
+
+**Assessment Results**
+
+- Total lines of code analysed: 1,039
+- High-severity findings: 0
+- Medium-severity findings: 0
+- Low-severity findings: 7
+- Files skipped: 0
+- Security findings suppressed: 0
+
+All seven low-severity findings were associated with hardcoded test credentials in the automated testing module (`incidents/tests.py`). These findings were reviewed and classified as test-only security alerts rather than confirmed production vulnerabilities.
+
+An HTML security assessment report was generated for documentation and review.
+
+**Residual Risk:** Static analysis does not guarantee the absence of vulnerabilities. Dependency vulnerability assessment and further application security configuration review are required.
+
+**Status:** SAST completed and findings reviewed.
+
+
+### 03-12-2026 – Software Composition Analysis (SCA)
+
+A dependency vulnerability assessment was conducted using pip-audit 2.10.1 to identify known security vulnerabilities in CyberShield's Python dependencies.
+
+**Assessment Results**
+
+- Dependency manifest assessed: requirements.txt
+- Known vulnerabilities detected: 0
+- JSON assessment report: Successfully generated
+- Immediate dependency remediation: Not required based on the assessment results
+
+**OWASP Top 10:2025 Alignment:** A03 – Software Supply Chain Failures.
+
+**Status:** Dependency vulnerability assessment completed successfully.
+
+**Limitation:** The assessment is limited to publicly known vulnerabilities available at the time of scanning. Periodic dependency reviews and security updates are recommended.
+
+
+### 04-12-2026 – Deployment Security Hardening and Regression Testing
+
+A deployment security assessment was conducted using Django's built-in deployment checks. The initial assessment identified one configuration error and six security warnings associated with the development environment.
+
+**Security Improvements**
+
+- Maintained separate development and production settings.
+- Implemented environment-based production secret-key management.
+- Disabled debug mode in the production configuration.
+- Configured environment-based allowed host restrictions.
+- Enabled HTTPS redirection and secure session and CSRF cookie settings.
+- Configured HTTP Strict Transport Security (HSTS).
+- Configured a production-oriented SMTP backend with TLS support.
+
+**Assessment Results**
+
+| Metric | Initial Assessment | Final Assessment |
+|---|---:|---:|
+| Errors | 1 | 0 |
+| Warnings | 6 | 2 |
+| Suppressed checks | 0 | 0 |
+
+The original seven findings were addressed at the configuration level. Two remaining warnings concerning HSTS subdomain enforcement and browser preloading were intentionally retained pending confirmation of production infrastructure requirements.
+
+**Regression Testing**
+
+- Automated tests: 17
+- Tests passed: 17
+- Failures and errors: 0
+- Execution time: 1.229 seconds
+- Test pass rate: 100%
+
+**OWASP Top 10:2025 Alignment:** A02 – Security Misconfiguration and A04 – Cryptographic Failures.
+
+**Limitations:** Production settings were assessed using temporary environment variables. Live HTTPS deployment and SMTP connectivity have not yet been independently verified. The OWASP ZAP passive assessment has been deferred.
+
+**Status:** Production configuration hardening and regression testing completed.

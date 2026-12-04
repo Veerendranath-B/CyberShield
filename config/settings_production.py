@@ -5,6 +5,8 @@ from .settings import *
 # Production settings are separate from local development.
 DEBUG = False
 
+SECRET_KEY = os.environ["DJANGO_PRODUCTION_SECRET_KEY"]
+
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get(
