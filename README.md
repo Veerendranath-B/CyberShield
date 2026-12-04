@@ -421,3 +421,22 @@ The original seven findings were addressed at the configuration level. Two remai
 **Limitations:** Production settings were assessed using temporary environment variables. Live HTTPS deployment and SMTP connectivity have not yet been independently verified. The OWASP ZAP passive assessment has been deferred.
 
 **Status:** Production configuration hardening and regression testing completed.
+
+
+### 04-12-2026 – Cryptographic Security Verification and Threat Modelling
+
+- Implemented two additional automated cryptographic security tests.
+- Verified secure password hashing, password verification and distinct hashes for identical passwords.
+- Confirmed that the environment configuration and local database are not currently tracked by Git.
+- Successfully executed all 19 automated tests with zero failures or errors.
+- Developed a STRIDE-based security threat model documenting protected assets, trust boundaries, security requirements, mitigation controls and residual risks.
+
+**OWASP Top 10:2025 Alignment:**
+
+- A04 – Cryptographic Failures
+- A06 – Insecure Design
+
+**Documentation:** [CyberShield Threat Model](docs/THREAT_MODEL.md)
+
+**Automated test result:** 19/19 passed.
+
